@@ -1,7 +1,7 @@
-import { useState, KeyboardEvent, useCallback } from "react";
+import { useState, KeyboardEvent, useCallback, useRef } from "react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { ImagePlus, Send, Loader2 } from "lucide-react";
+import { Textarea } from "./ui/textarea";
+import { ImagePlus, Send, Loader2, Paperclip, Mic, Smile } from "lucide-react";
 import { UI_CONSTANTS } from "../constants/app";
 
 interface ChatInputProps {
@@ -13,60 +13,151 @@ interface ChatInputProps {
 
 export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
   const [message, setMessage] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSend = useCallback(async () => {
     const trimmedMessage = message.trim();
     if (trimmedMessage && !isLoading) {
       setMessage("");
+      // Reset textarea height
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
       await onSendMessage(trimmedMessage);
     }
   }, [message, isLoading, onSendMessage]);
 
-  const handleKeyPress = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyPress = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   }, [handleSend]);
 
+  const adjustTextareaHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      const newHeight = Math.min(textarea.scrollHeight, 120); // Max height of ~6 lines
+      textarea.style.height = `${newHeight}px`;
+    }
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessage(e.target.value);
+    adjustTextareaHeight();
+  };
+
+  const canSend = message.trim().length > 0 && !isLoading;
+
   return (
-    <div className="p-6">
-      <div className="max-w-2xl mx-auto">
-        <div className="relative">
-          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-8 h-8 rounded-full hover:bg-muted/50"
-              disabled={isLoading}
-            >
-              <ImagePlus className="w-4 h-4 text-muted-foreground" />
-            </Button>
+    <div className="w-full">
+      <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="max-w-4xl mx-auto">
+          {/* Input Container */}
+          <div 
+            className={`relative bg-white/10 backdrop-blur-sm border-2 rounded-3xl transition-all duration-200 shadow-lg hover:shadow-xl ${
+              isFocused 
+                ? 'border-blue-400/50 bg-white/15' 
+                : 'border-white/20 hover:border-white/30'
+            }`}
+          >
+            {/* Main input area */}
+            <div className="flex items-end gap-3 p-4">
+              {/* Attachment button */}
+              <div className="flex-shrink-0 flex items-end pb-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-9 h-9 rounded-xl hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+                  disabled={isLoading}
+                  type="button"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Text input */}
+              <div className="flex-1 min-w-0">
+                <Textarea
+                  ref={textareaRef}
+                  value={message}
+                  onChange={handleInputChange}
+                  onKeyPress={handleKeyPress}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  placeholder={UI_CONSTANTS.PLACEHOLDERS.INPUT}
+                  disabled={isLoading}
+                  className="min-h-[2.5rem] max-h-[7.5rem] resize-none bg-transparent border-0 text-base text-white placeholder:text-gray-400 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 leading-relaxed"
+                  style={{ height: '2.5rem' }}
+                />
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex-shrink-0 flex items-end gap-2 pb-2">
+                {/* Voice button */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-9 h-9 rounded-xl hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+                  disabled={isLoading}
+                  type="button"
+                >
+                  <Mic className="w-4 h-4" />
+                </Button>
+
+                {/* Emoji button */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-9 h-9 rounded-xl hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+                  disabled={isLoading}
+                  type="button"
+                >
+                  <Smile className="w-4 h-4" />
+                </Button>
+                
+                {/* Send button */}
+                <Button
+                  onClick={handleSend}
+                  disabled={!canSend}
+                  size="icon"
+                  className={`w-10 h-10 rounded-xl transition-all duration-200 ${
+                    canSend
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                      : 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                  }`}
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {/* Character count and shortcuts */}
+            <div className="flex items-center justify-between px-4 pb-3 text-xs text-gray-500">
+              <div className="flex items-center gap-4">
+                <span>Press Enter to send, Shift+Enter for new line</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {message.length > 0 && (
+                  <span className={message.length > 1000 ? 'text-red-400' : 'text-gray-500'}>
+                    {message.length}/2000
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          
-          <Input
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder={UI_CONSTANTS.PLACEHOLDERS.INPUT}
-            className="pl-14 pr-14 py-6 rounded-full bg-muted/30 border border-white text-base placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-ring/30"
-            disabled={isLoading}
-          />
-          
-          <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-            <Button
-              onClick={handleSend}
-              disabled={!message.trim() || isLoading}
-              size="icon"
-              className="w-8 h-8 rounded-full"
-              variant={message.trim() && !isLoading ? "default" : "ghost"}
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
-            </Button>
+
+          {/* Mobile optimization notice */}
+          <div className="mt-3 text-center">
+            <p className="text-xs text-gray-500">
+              Powered by Groq AI • Secure & Private
+            </p>
           </div>
         </div>
       </div>

@@ -51,52 +51,73 @@ export default function App() {
 
   if (!groqService) {
     return (
-      <div className="h-screen flex items-center justify-center bg-background text-foreground dark">
-        <div className="text-center max-w-md mx-auto px-6">
-          <div className="w-12 h-12 bg-muted/30 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-lg">🔑</span>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-foreground flex items-center justify-center p-4">
+        <div className="w-full max-w-md mx-auto">
+          <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <span className="text-2xl">🔑</span>
+              </div>
+              <h2 className="text-2xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                API Key Required
+              </h2>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                Please configure your Groq API key to start chatting with AI models.
+              </p>
+            </div>
+            <ChatHeader 
+              messageCount={0}
+              onClearChat={() => {}}
+              selectedModel=""
+              onModelChange={() => {}}
+              apiKey={apiKey}
+              onApiKeyChange={handleApiKeyChange}
+              availableModels={[]}
+              modelsLoading={false}
+            />
           </div>
-          <h2 className="text-xl mb-3">API Key Required</h2>
-          <p className="text-muted-foreground text-sm mb-6">
-            Please configure your Groq API key to start chatting.
-          </p>
-          <ChatHeader 
-            messageCount={0}
-            onClearChat={() => {}}
-            selectedModel=""
-            onModelChange={() => {}}
-            apiKey={apiKey}
-            onApiKeyChange={handleApiKeyChange}
-            availableModels={[]}
-            modelsLoading={false}
-          />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground dark">
-      <ChatHeader 
-        messageCount={messages.length} 
-        onClearChat={clearChat}
-        selectedModel={selectedModel}
-        onModelChange={changeModel}
-        apiKey={apiKey}
-        onApiKeyChange={handleApiKeyChange}
-        availableModels={availableModels}
-        modelsLoading={modelsLoading}
-      />
-      <ChatMessages 
-        messages={messages} 
-        isLoading={isLoading} 
-      />
-      <ChatInput 
-        onSendMessage={sendMessage} 
-        isLoading={isLoading}
-        selectedModel={selectedModel}
-        onModelChange={changeModel}
-      />
+    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-foreground overflow-hidden">
+      {/* Header Section */}
+      <div className="flex-shrink-0 border-b border-white/10 bg-white/5 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto">
+          <ChatHeader 
+            messageCount={messages.length} 
+            onClearChat={clearChat}
+            selectedModel={selectedModel}
+            onModelChange={changeModel}
+            apiKey={apiKey}
+            onApiKeyChange={handleApiKeyChange}
+            availableModels={availableModels}
+            modelsLoading={modelsLoading}
+          />
+        </div>
+      </div>
+      
+      {/* Messages Section */}
+      <div className="flex-1 flex flex-col min-h-0 max-w-7xl mx-auto w-full">
+        <ChatMessages 
+          messages={messages} 
+          isLoading={isLoading} 
+        />
+      </div>
+      
+      {/* Input Section */}
+      <div className="flex-shrink-0 border-t border-white/10 bg-white/5 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto">
+          <ChatInput 
+            onSendMessage={sendMessage} 
+            isLoading={isLoading}
+            selectedModel={selectedModel}
+            onModelChange={changeModel}
+          />
+        </div>
+      </div>
     </div>
   );
 }
