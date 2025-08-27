@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatMessages } from "./components/ChatMessages";
 import { ChatInput } from "./components/ChatInput";
@@ -9,6 +9,12 @@ import { useChat } from "./hooks/useChat";
 
 export default function App() {
   const { apiKey, updateApiKey } = useApiKey();
+  
+  // Force dark mode
+  useEffect(() => {
+    document.documentElement.classList.add('dark');
+    document.body.classList.add('dark', 'bg-slate-900', 'text-white');
+  }, []);
   
   const groqService = useMemo(() => {
     if (!apiKey) return null;
@@ -82,41 +88,37 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-foreground overflow-hidden">
-      {/* Header Section */}
-      <div className="flex-shrink-0 border-b border-white/10 bg-white/5 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto">
-          <ChatHeader 
-            messageCount={messages.length} 
-            onClearChat={clearChat}
-            selectedModel={selectedModel}
-            onModelChange={changeModel}
-            apiKey={apiKey}
-            onApiKeyChange={handleApiKeyChange}
-            availableModels={availableModels}
-            modelsLoading={modelsLoading}
-          />
-        </div>
+    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-foreground">
+      {/* Header Section - Fixed at top */}
+      <div className="flex-shrink-0 border-b border-white/10 bg-white/5 backdrop-blur-sm sticky top-0 z-50">
+        <ChatHeader 
+          messageCount={messages.length} 
+          onClearChat={clearChat}
+          selectedModel={selectedModel}
+          onModelChange={changeModel}
+          apiKey={apiKey}
+          onApiKeyChange={handleApiKeyChange}
+          availableModels={availableModels}
+          modelsLoading={modelsLoading}
+        />
       </div>
       
-      {/* Messages Section */}
-      <div className="flex-1 flex flex-col min-h-0 max-w-7xl mx-auto w-full">
+      {/* Messages Section - Scrollable */}
+      <div className="flex-1 min-h-0 overflow-hidden">
         <ChatMessages 
           messages={messages} 
           isLoading={isLoading} 
         />
       </div>
       
-      {/* Input Section */}
-      <div className="flex-shrink-0 border-t border-white/10 bg-white/5 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto">
-          <ChatInput 
-            onSendMessage={sendMessage} 
-            isLoading={isLoading}
-            selectedModel={selectedModel}
-            onModelChange={changeModel}
-          />
-        </div>
+      {/* Input Section - Fixed at bottom */}
+      <div className="flex-shrink-0 border-t border-white/10 bg-white/5 backdrop-blur-sm sticky bottom-0 z-50">
+        <ChatInput 
+          onSendMessage={sendMessage} 
+          isLoading={isLoading}
+          selectedModel={selectedModel}
+          onModelChange={changeModel}
+        />
       </div>
     </div>
   );
